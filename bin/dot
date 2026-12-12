@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# dot: one command for managing this Mac's dotfiles. Run `dot help` for the list.
+set -euo pipefail
+DOTFILES="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+export DOTFILES
+
+usage() {
+  cat <<'EOF'
+dot: manage this Mac with the dotfiles repo
+
+  dot [update] [--macos]      pull, brew bundle, relink, run topic installers, update zsh/vim plugins
+  dot add <file> [topic]      move a config file into the repo and link it back
+  dot install <name> [type]   install a package and record it in the Brewfile
+  dot uninstall <name> [type] uninstall a package and remove it from the Brewfile
+                              type: --formula --cask --mas --vscode --tap (default: detect)
+                              --record-only: only edit the Brewfile (install: already installed)
+  dot doctor                  check links, Brewfile drift, git state, privacy, tools
+  dot status                  uncommitted and unpushed changes in the repo
+  dot macos                   re-apply macOS defaults
+  dot macos-watch             change a setting, get the `defaults write` command for it
+  dot secret set|get|rm|list  API keys as env vars, kept in the macOS Keychain
+  dot edit                    open the repo in your editor
+  dot help                    this text
+EOF
+}
+
+cmd="${1:-update}"
+[[ $# -gt 0 ]] && shift
+
+case "$cmd" in
+  update|--macos)
+    [[ "$cmd" == --macos ]] && set -- --macos "$@"
+    exec bash "$DOTFILES/script/dot/update.sh" "$@" ;;
+  add)               exec bash "$DOTFILES/script/dot/add.sh" "$@" ;;
+  install|uninstall) exec bash "$DOTFILES/script/dot/package.sh" "$cmd" "$@" ;;
+  doctor)            exec bash "$DOTFILES/script/dot/doctor.sh" "$@" ;;
+  status)
+    git -C "$DOTFILES" status --short --branch
+    if git -C "$DOTFILES" rev-parse '@{u}' >/dev/null 2>&1; then
+      git -C "$DOTFILES" log --oneline '@{u}..HEAD'
+    fi ;;
+  macos)             exec bash "$DOTFILES/macos/set-defaults.sh" ;;
+  macos-watch)       exec bash "$DOTFILES/script/dot/macos-watch.sh" "$@" ;;
+  secret)            exec bash "$DOTFILES/script/dot/secret.sh" "$@" ;;
+  edit)              exec "${VISUAL:-${EDITOR:-vim}}" "$DOTFILES" ;;
+  help|-h|--help)    usage ;;
+  *)                 usage >&2; exit 1 ;;
+esac

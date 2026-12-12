@@ -1,0 +1,73 @@
+# ~/.gitconfig → linked from the dotfiles repo.
+# Identity and per-machine settings live in ~/.gitconfig.local (included at the end, so it wins).
+# Note: `git config --global …` writes into this repo file. Use `git config -f ~/.gitconfig.local …` for machine-only changes.
+
+[core]
+	excludesfile = ~/.config/git/ignore
+	pager = delta
+	autocrlf = input
+
+[init]
+	defaultBranch = main
+
+# ── Day-to-day defaults recommended by git core developers ───────────────────
+[pull]
+	rebase = true              # no merge bubbles on pull
+[push]
+	default = simple
+	autoSetupRemote = true     # first push of a new branch needs no -u origin <branch>
+	followTags = true
+[fetch]
+	prune = true               # forget remote branches that were deleted
+	pruneTags = true
+[rebase]
+	autoSquash = true          # fixup!/squash! commits are placed automatically
+	autoStash = true
+	updateRefs = true
+[merge]
+	conflictstyle = zdiff3     # conflicts also show the original text
+[rerere]
+	enabled = true             # remember how you resolved a conflict and reuse it
+[diff]
+	algorithm = histogram
+	colorMoved = default
+	mnemonicPrefix = true
+	renames = true
+[commit]
+	verbose = true             # show the diff in the commit message editor
+[branch]
+	sort = -committerdate      # `git branch` lists recent branches first
+[tag]
+	sort = version:refname
+[column]
+	ui = auto
+[help]
+	autocorrect = prompt
+
+# ── delta: syntax-highlighted diffs ──────────────────────────────────────────
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true            # n / N jump between files
+	line-numbers = true
+
+# ── Aliases ──────────────────────────────────────────────────────────────────
+[alias]
+	s = status -sb
+	co = checkout
+	sw = switch
+	br = branch
+	ci = commit
+	amend = commit --amend --no-edit
+	undo = reset --soft HEAD~1
+	unstage = restore --staged
+	lg = log --graph --pretty=format:'%C(yellow)%h%Creset -%C(auto)%d%Creset %s %C(green)(%cr) %C(blue)<%an>%Creset' --abbrev-commit
+	last = log -1 HEAD --stat
+	# Branches already merged into the current one, excluding main/master
+	merged = "!git branch --merged | grep -vE '^\\*|\\b(main|master)\\b'"
+	# Delete local branches whose remote is gone
+	gone = "!git fetch -p && git for-each-ref --format '%(refname:short) %(upstream:track)' refs/heads | awk '$2 == \"[gone]\" {print $1}' | xargs -r git branch -D"
+	aliases = config --get-regexp ^alias\\.
+
+[include]
+	path = ~/.gitconfig.local

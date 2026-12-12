@@ -1,0 +1,21 @@
+# Global gitignore → ~/.config/git/ignore. Only things that are never part of a project belong here.
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Editors
+*.swp
+*.swo
+*~
+.idea/
+
+# Local env / tooling
+.envrc.local
+
+# Claude Code per-user settings
+**/.claude/settings.local.json

@@ -1,0 +1,10 @@
+# zsh plugins, managed by antidote (https://antidote.sh).
+# Format: <github user/repo> [annotations]. Edit, then open a new shell: antidote rebuilds automatically.
+# `dot` runs `antidote update` to pull new versions.
+
+# Extra completion definitions (added to fpath, so they are ready before compinit)
+zsh-users/zsh-completions kind:fpath path:src
+
+# Loaded right after the first prompt appears, so startup stays fast
+zsh-users/zsh-autosuggestions kind:defer             # grey suggestion from history; → accepts
+zdharma-continuum/fast-syntax-highlighting kind:defer # valid commands green, typos red

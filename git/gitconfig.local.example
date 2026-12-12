@@ -1,0 +1,8 @@
+# ~/.gitconfig.local: per-machine git settings, not tracked. Created by script/bootstrap.
+[user]
+	name = AUTHORNAME
+	email = AUTHOREMAIL
+
+# Use a different identity inside a work folder:
+# [includeIf "gitdir:~/work/"]
+# 	path = ~/.gitconfig.work

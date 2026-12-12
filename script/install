@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Run topic installers.
+#   script/install           every */install.sh (Homebrew is handled earlier by install.sh, so it is skipped)
+#   script/install zsh vim   only the named topics
+set -euo pipefail
+source "$(dirname "$0")/lib.sh"
+load_brew
+
+if (($#)); then
+  installers=()
+  for topic in "$@"; do
+    [[ -f "$DOTFILES/$topic/install.sh" ]] || { warn "no installer: $topic/install.sh"; exit 1; }
+    installers+=("$DOTFILES/$topic/install.sh")
+  done
+else
+  installers=("$DOTFILES"/*/install.sh)
+fi
+
+for installer in "${installers[@]}"; do
+  topic="$(basename "$(dirname "$installer")")"
+  [[ $# -eq 0 && "$topic" == homebrew ]] && continue
+  info "topic: $topic"
+  bash "$installer" || warn "$topic/install.sh failed"
+done

@@ -1,0 +1,19 @@
+# Starship prompt → ~/.config/starship.toml  (docs: https://starship.rs/config/)
+add_newline = true
+command_timeout = 1000
+
+[directory]
+truncation_length = 4
+truncate_to_repo = false
+
+[cmd_duration]
+min_time = 2000          # show duration for commands slower than 2s
+
+[git_status]
+disabled = false
+
+# Cloud contexts are noisy on a laptop
+[gcloud]
+disabled = true
+[aws]
+disabled = true

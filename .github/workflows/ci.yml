@@ -1,0 +1,82 @@
+# Checks every push: lint on Linux (cheap), then a real install into an empty home on macOS.
+name: ci
+
+on:
+  push:
+    paths-ignore: ['**.md']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install zsh
+        run: sudo apt-get update -q && sudo apt-get install -yq zsh
+      # Same checks as the local pre-commit hook: privacy, ShellCheck, zsh syntax
+      - name: pre-commit checks
+        run: script/pre-commit
+
+  install:
+    needs: lint
+    runs-on: macos-latest
+    timeout-minutes: 20
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Brewfile parses
+        run: brew bundle list --all --file=Brewfile >/dev/null
+
+      # Only the Shell section: the whole Brewfile takes too long, and App Store apps need a login
+      - name: Install the shell tools
+        run: |
+          awk '/^# Shell/ {f = 1} /^# Command-line tools/ {f = 0} f && /^brew /' Brewfile > "$RUNNER_TEMP/Brewfile.shell"
+          echo 'brew "mise"' >> "$RUNNER_TEMP/Brewfile.shell"
+          brew bundle --file="$RUNNER_TEMP/Brewfile.shell"
+
+      - name: Install into an empty home, twice
+        env:
+          GIT_AUTHOR_NAME: CI
+          GIT_AUTHOR_EMAIL: ci@example.com
+        run: |
+          export HOME="$RUNNER_TEMP/home" && mkdir -p "$HOME"
+          for pass in 1 2; do
+            echo "::group::pass $pass"
+            script/bootstrap 2>&1 | tee "$RUNNER_TEMP/bootstrap-$pass.log"
+            script/install zsh vim git starship mise 2>&1 | tee "$RUNNER_TEMP/install-$pass.log"
+            echo "::endgroup::"
+          done
+          # The second pass must find everything in place
+          if grep -h -E 'backed up|failed' "$RUNNER_TEMP"/bootstrap-2.log "$RUNNER_TEMP"/install-2.log; then
+            echo "::error::second run was not a no-op"; exit 1
+          fi
+
+      - name: zsh starts without errors
+        run: |
+          export HOME="$RUNNER_TEMP/home"
+          zsh -i -c 'command -v dot starship antidote >/dev/null && echo ok' 2> "$RUNNER_TEMP/zsh.err"
+          if [ -s "$RUNNER_TEMP/zsh.err" ]; then cat "$RUNNER_TEMP/zsh.err"; exit 1; fi
+          for _ in 1 2 3; do /usr/bin/time -p zsh -i -c exit 2>&1 | grep real; done
+
+      - name: vim starts without errors
+        run: |
+          export HOME="$RUNNER_TEMP/home"
+          # Ex mode has no terminal colours: claim 256 so the colour scheme loads as it would in a real terminal
+          vim -Es -u "$HOME/.vimrc" --cmd 'set t_Co=256' -c 'qa!'
+
+      - name: dot doctor (report only)
+        run: |
+          export HOME="$RUNNER_TEMP/home"
+          bin/dot doctor || true

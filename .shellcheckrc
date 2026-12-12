@@ -1,0 +1,6 @@
+# ShellCheck settings for this repo (used by script/pre-commit).
+# Follow `source "$DOTFILES/script/lib.sh"` and friends to the real files.
+external-sources=true
+source-path=SCRIPTDIR
+source-path=SCRIPTDIR/..
+source-path=SCRIPTDIR/../..

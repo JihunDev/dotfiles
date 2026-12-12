@@ -1,0 +1,10 @@
+# ~/.config/mise/config.toml → linked from the dotfiles repo (mise/install.sh).
+# Global language versions. A project's mise.toml, .python-version or .ruby-version wins.
+# `mise use -g python@3.13` edits this file through the link: commit the change afterwards.
+
+[tools]
+python = ["3.11", "3.14"]   # first = default `python`; this Mac reuses pyenv's 3.11.9, a new one gets the latest 3.11.x
+
+[settings]
+# Projects set up for pyenv / rbenv keep working: read their .python-version / .ruby-version
+idiomatic_version_file_enable_tools = ["python", "ruby"]

@@ -1,0 +1,2 @@
+# ~/.zprofile → login shell. Put Homebrew on PATH before .zshrc runs.
+[[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv)"

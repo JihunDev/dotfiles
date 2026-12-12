@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# git pre-commit hook (linked by script/bootstrap). Blocks the commit if:
+#   1. personal or machine data is in the repo     (script/check-private)
+#   2. a bash script has ShellCheck problems        (bin/, script/, */install.sh, …)
+#   3. a zsh file has a syntax error                (zsh -n)
+#   4. a GitHub Actions workflow is invalid         (actionlint, if installed)
+# Bypass once with: git commit --no-verify
+set -uo pipefail
+root="$(git rev-parse --show-toplevel)"
+cd "$root" || exit 1
+fail=0
+
+"$root/script/check-private" || fail=1
+
+# Shell scripts = tracked or new files with a bash/sh shebang
+scripts=()
+while IFS= read -r f; do
+  [[ -f "$f" ]] || continue
+  first="$(head -1 "$f")"
+  if [[ "$first" == '#!'* && ( "$first" == *bash* || "$first" == */sh || "$first" == *' sh' ) ]]; then
+    scripts+=("$f")
+  fi
+done < <(git ls-files --cached --others --exclude-standard)
+
+if command -v shellcheck >/dev/null; then
+  if ((${#scripts[@]} == 0)) || shellcheck "${scripts[@]}"; then
+    echo "✓ shellcheck: ${#scripts[@]} scripts clean"
+  else
+    fail=1
+  fi
+else
+  echo "! shellcheck not installed; skipped (dot install shellcheck)"
+fi
+
+zsh_files=()
+while IFS= read -r f; do [[ -f "$f" ]] && zsh_files+=("$f"); done \
+  < <(git ls-files --cached --others --exclude-standard -- '*.zsh' 'zsh/*.symlink')
+zsh_ok=1
+for f in ${zsh_files[@]+"${zsh_files[@]}"}; do zsh -n "$f" || { echo "✗ zsh syntax: $f"; zsh_ok=0; fail=1; }; done
+((zsh_ok)) && echo "✓ zsh syntax: ${#zsh_files[@]} files clean"
+
+workflows=()
+while IFS= read -r f; do [[ -f "$f" ]] && workflows+=("$f"); done \
+  < <(git ls-files --cached --others --exclude-standard -- '.github/workflows/*.yml' '.github/workflows/*.yaml')
+if ((${#workflows[@]})) && command -v actionlint >/dev/null; then
+  if actionlint "${workflows[@]}"; then echo "✓ actionlint: ${#workflows[@]} workflow(s) clean"; else fail=1; fi
+fi
+
+exit "$fail"

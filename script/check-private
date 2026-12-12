@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Scan the repo for personal or machine-specific data before it is committed.
+# Runs from the git pre-commit hook (script/pre-commit); run it by hand any time.
+set -uo pipefail
+cd "$(git -C "$(dirname "$(readlink -f "$0")")" rev-parse --show-toplevel)" || exit 1
+
+patterns=(
+  "/Users/$USER"                                   # absolute home paths
+  "\b$USER\b"                                      # macOS username
+  "$(scutil --get ComputerName 2>/dev/null)"       # computer name
+  "$(scutil --get LocalHostName 2>/dev/null)"
+  "$(git config user.email 2>/dev/null)"
+  "$(git config user.name 2>/dev/null)"
+  'BEGIN [A-Z ]*PRIVATE KEY'                      # private keys
+  '(ghp|gho|github_pat|sk-ant|sk|xox[bp])[-_][A-Za-z0-9_-]{16,}'   # common token formats
+)
+
+found=0
+for p in "${patterns[@]}"; do
+  # skip empty or very short values (a 1-3 letter name would match everywhere)
+  [[ ${#p} -lt 4 ]] && continue
+  if hits=$(git grep -nIiE -- "$p" -- . ':!script/check-private' 2>/dev/null; \
+            git ls-files -o --exclude-standard -z | xargs -0 grep -nIiE -- "$p" 2>/dev/null); then
+    if [[ -n "$hits" ]]; then
+      echo "✗ matches '$p':"
+      while IFS= read -r h; do echo "    $h"; done <<< "$hits"
+      found=1
+    fi
+  fi
+done
+
+if ((found)); then
+  echo "Personal or machine data found. Remove it, or commit with --no-verify if it is intended."
+  exit 1
+fi
+echo "✓ no personal or machine data found"

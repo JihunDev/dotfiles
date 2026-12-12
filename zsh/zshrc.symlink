@@ -1,0 +1,24 @@
+# ~/.zshrc → linked from the dotfiles repo.
+# Every topic/*.zsh file is loaded automatically, in this order (holman convention):
+#   1. */path.zsh        PATH and fpath
+#   2. */*.zsh           everything else (config, aliases, functions)
+#   3. compinit
+#   4. */completion.zsh  completions, which need compinit first
+
+# Repo location, found by following this symlink: works wherever the repo was cloned
+export DOTFILES="${${(%):-%x}:A:h:h}"
+
+typeset -U path fpath
+config_files=("$DOTFILES"/*/*.zsh(N))
+
+for f in ${(M)config_files:#*/path.zsh}; do source "$f"; done
+for f in ${config_files:#*/(path|completion).zsh}; do source "$f"; done
+
+autoload -Uz compinit
+compinit
+
+for f in ${(M)config_files:#*/completion.zsh}; do source "$f"; done
+unset config_files f
+
+# Per-machine settings and secrets (not in git)
+[[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
