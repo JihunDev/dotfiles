@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install zsh
         run: sudo apt-get update -q && sudo apt-get install -yq zsh
       # Same checks as the local pre-commit hook: privacy, ShellCheck, zsh syntax
@@ -34,7 +34,7 @@ jobs:
       HOMEBREW_NO_AUTO_UPDATE: 1
       HOMEBREW_NO_INSTALL_CLEANUP: 1
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Brewfile parses
         run: brew bundle list --all --file=Brewfile >/dev/null

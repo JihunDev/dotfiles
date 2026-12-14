@@ -1,0 +1,52 @@
+name: Bug report
+description: Something in the install, the shell, vim or `dot` does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please remove anything private (paths with your name, hostnames, tokens) from the output you paste.
+        Security problems: use the Security tab → "Report a vulnerability" instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you ran, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Command output
+      description: The full output of the failing command.
+      render: shell
+  - type: textarea
+    id: doctor
+    attributes:
+      label: dot doctor
+      description: Output of `dot doctor`, if the dotfiles are installed.
+      render: shell
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and chip
+      description: "`sw_vers -productVersion` and `uname -m`"
+      placeholder: 26.1, arm64
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - install.sh / bootstrap
+        - dot command
+        - zsh
+        - vim
+        - git / ssh
+        - mise
+        - macOS defaults
+        - Brewfile
+        - CI
+        - docs
+        - other

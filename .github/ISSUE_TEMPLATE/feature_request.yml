@@ -1,0 +1,27 @@
+name: Feature request
+description: An idea that would help everyone who uses these dotfiles
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Personal taste (themes, apps, aliases) is best kept in your fork.
+        Ideas that make the setup safer, faster, easier to fork or better documented fit best here.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is hard or missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposal
+      description: What would you change? Links to other dotfiles or tools that do it well are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
