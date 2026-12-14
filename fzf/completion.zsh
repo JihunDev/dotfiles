@@ -10,4 +10,6 @@ export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --border'
 command -v bat >/dev/null && export FZF_CTRL_T_OPTS="--preview 'bat --color=always --line-range :200 {}'"
 command -v eza >/dev/null && export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --color=always {} | head -200'"
 
-source <(fzf --zsh)
+# Key bindings need a terminal; without one (zsh -i in CI or scripts) fzf's
+# setup prints "can't change option: zle".
+if [[ -t 0 ]]; then source <(fzf --zsh); fi
